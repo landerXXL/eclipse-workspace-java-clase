@@ -1,4 +1,5 @@
 import java.awt.EventQueue;
+import java.awt.Font;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -10,18 +11,24 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JColorChooser;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
+import javax.swing.Timer;
+
 import java.awt.Color;
 
 public class TresEnRaya extends JFrame {
 
 	private static final long serialVersionUID = 1L;
-	private static final int GANADOR = 2;
-	private static final int TABLAS = 1;
-	private static final int NO_FIN = 0;
+	public static final int NO_FIN=0;
+	public static final int TABLAS=1;
+	public static final int GANADOR=2;
+	
 	private JPanel contentPane;
 	private JButton btn1;
 	private JButton btn2;
@@ -41,12 +48,13 @@ public class TresEnRaya extends JFrame {
 	private JButton []arrayBotones;
 	private int turno;
 	private JColorChooser dlgColor;
-	private int resultado;
-
-
+	
+	private Timer reloj;
+	private int pos1, pos2, pos3;
 	/**
 	 * Launch the application.
 	 */
+	
 	public static void main(String[] args) {
 		EventQueue.invokeLater(new Runnable() {
 			public void run() {
@@ -56,6 +64,7 @@ public class TresEnRaya extends JFrame {
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
+				
 			}
 		});
 	}
@@ -130,6 +139,34 @@ public class TresEnRaya extends JFrame {
 	}//FIN DEL CONSTRUCTOR
 
 	public void registrarEventos() {
+		reloj=new Timer(500, new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				//codigo para que parpadeen las fichas que han hecho 3 en raya
+				if(turno==1) {
+					if(arrayBotones[pos1].getBackground().equals(btnColor1.getBackground())) {
+						arrayBotones[pos1].setBackground(null);
+						arrayBotones[pos2].setBackground(null);
+						arrayBotones[pos3].setBackground(null);
+					}else {
+						arrayBotones[pos1].setBackground(btnColor1.getBackground());
+						arrayBotones[pos2].setBackground(btnColor1.getBackground());
+						arrayBotones[pos3].setBackground(btnColor1.getBackground());
+					}
+				}else {
+					if(arrayBotones[pos1].getBackground().equals(btnColor2.getBackground())) {
+						arrayBotones[pos1].setBackground(null);
+						arrayBotones[pos2].setBackground(null);
+						arrayBotones[pos3].setBackground(null);
+					}else {
+						arrayBotones[pos1].setBackground(btnColor2.getBackground());
+						arrayBotones[pos2].setBackground(btnColor2.getBackground());
+						arrayBotones[pos3].setBackground(btnColor2.getBackground());
+					}
+				}
+			}
+		});
 		btnSalir.addActionListener(new ActionListener() {
 			
 			@Override
@@ -144,12 +181,15 @@ public class TresEnRaya extends JFrame {
 			public void actionPerformed(ActionEvent e) {
 				//habilitar los 9 botones del juego
 				estadoBotones(true);
-				//deshabilitarse a s  mismo
+				restaurarColor();
+				//deshabilitarse a sí mismo
 				//btnNueva.setEnabled(false);
 				//deshabilitar los botones de los colores
 				btnColor1.setEnabled(false);
 				btnColor2.setEnabled(false);
+				reloj.stop();
 				elegirJugadores();
+				resaltarNombre();
 			}
 		});
 			
@@ -185,9 +225,10 @@ public class TresEnRaya extends JFrame {
 				
 				@Override
 				public void actionPerformed(ActionEvent e) {
-					//deshabilitar el bot n
+					int resultado;
+					//deshabilitar el botón
 					boton.setEnabled(false);
-					//poner el color seg n el turno
+					//poner el color según el turno
 					if(turno==1) {
 						boton.setBackground(btnColor1.getBackground());
 					}else {
@@ -196,9 +237,21 @@ public class TresEnRaya extends JFrame {
 					//comprobar fin de juego
 					resultado=comprobarFin();
 					if(resultado==TABLAS) {
-						
-					}else if(resultado == GANADOR){
-						
+						JOptionPane.showMessageDialog(TresEnRaya.this, "TABLAS");
+						btnColor1.setEnabled(true);
+						btnColor2.setEnabled(true);
+					}else if (resultado==GANADOR) {
+						reloj.start();
+						btnColor1.setEnabled(true);
+						btnColor2.setEnabled(true);
+						estadoBotones(false);
+						if(turno==1) {
+							JOptionPane.showMessageDialog(TresEnRaya.this, "GAANADOR: "+lblJ1.getText());
+						}else {
+							JOptionPane.showMessageDialog(TresEnRaya.this, "GAANADOR: "+lblJ2.getText());
+						}
+						btnNueva.setEnabled(true);
+						return;
 					}
 					//cambiar el turno
 					if(turno==1) {
@@ -206,54 +259,87 @@ public class TresEnRaya extends JFrame {
 					}else {
 						turno=1;
 					}
+					resaltarNombre();
 					//turno=(turno%2)+1;
 				}
 			});
 		}
 		
 	}//FIN DE REGISTRAR EVENTOS
+	
+	public void resaltarNombre() {
+		if(turno==1) {
+			//resaltar el nombre del jugador 1 en el label
+			lblJ1.setFont(new Font("Tahoma", Font.BOLD + Font.ITALIC, 14));
+			lblJ1.setForeground(btnColor1.getBackground());
+			//quitar el resalte el jugador2
+			lblJ2.setFont(new Font("Tahoma", Font.PLAIN, 11));
+			lblJ2.setForeground(Color.black);
+		}else {
+			//resaltar el nombre del jugador 2 en el label
+			lblJ2.setFont(new Font("Tahoma", Font.BOLD + Font.ITALIC, 14));
+			lblJ2.setForeground(btnColor2.getBackground());
+
+			//quitar el resalte el jugador1
+			lblJ1.setFont(new Font("Tahoma", Font.PLAIN, 11));
+			lblJ1.setForeground(Color.black);
+
+		}
+	}
+	
 	public int comprobarFin() {
-		//1: comprobar si hay 3 en raya
+		//1º: COMPROBAR SI HAY 3 EN RAYA
 		//COMPROBAR LAS 3 FILAS
-		for (int fila=0;fila<3;fila++) {
+		for(int fila=0;fila<3; fila++) {
 			if(arrayBotones[fila*3+0].getBackground().equals(arrayBotones[fila*3+1].getBackground()) &&
-					arrayBotones[fila*3+0].getBackground().equals(arrayBotones[fila*3+2].getBackground()) &&
+					arrayBotones[fila*3+0].getBackground().equals(arrayBotones[fila*3+2].getBackground()) &&	
 					!arrayBotones[fila*3+0].getBackground().equals(btnSalir.getBackground())) {
+				pos1=fila*3;
+				pos2=fila*3+1;
+				pos3=fila*3+2;
 				return GANADOR;
 			}
 		}
-		
-		//Comprobar las 3 columnas
-		for (int col=0;col<3;col++) {
-			if(arrayBotones[col+0].getBackground().equals(arrayBotones[col+3].getBackground()) &&
-					arrayBotones[col+0].getBackground().equals(arrayBotones[col+6].getBackground()) &&
-					!arrayBotones[col+0].getBackground().equals(btnSalir.getBackground())) {
+		//COMPROBAR LAS 3 COLUMNAS
+		for(int col=0;col<3; col++) {
+			if(arrayBotones[col].getBackground().equals(arrayBotones[col+3].getBackground()) &&
+					arrayBotones[col].getBackground().equals(arrayBotones[col+6].getBackground()) &&	
+					!arrayBotones[col].getBackground().equals(btnSalir.getBackground())) {
+				pos1=col;
+				pos2=col+3;
+				pos3=col+6;
 				return GANADOR;
 			}
 		}
-		
-		//comprobar las 2 diagonales
-			if(arrayBotones[0].getBackground().equals(arrayBotones[4].getBackground()) &&
-					arrayBotones[0].getBackground().equals(arrayBotones[8].getBackground()) &&
-					!arrayBotones[0].getBackground().equals(btnSalir.getBackground())) {
-				return GANADOR;
-			}
-			if(arrayBotones[2].getBackground().equals(arrayBotones[4].getBackground()) &&
-					arrayBotones[2].getBackground().equals(arrayBotones[6].getBackground()) &&
-					!arrayBotones[2].getBackground().equals(btnSalir.getBackground())) {
-				return GANADOR;
-			
+		//COMPROBAR LAS DOS DIAGONALES
+		if(arrayBotones[0].getBackground().equals(arrayBotones[4].getBackground()) &&
+				arrayBotones[0].getBackground().equals(arrayBotones[8].getBackground()) &&	
+				!arrayBotones[0].getBackground().equals(btnSalir.getBackground())) {
+			pos1=0;
+			pos2=4;
+			pos3=8;
+			return GANADOR;
 		}
-		
-		//comprobar tablas
-		for(int i =0; i<arrayBotones.length;i++) {
+		if(arrayBotones[2].getBackground().equals(arrayBotones[4].getBackground()) &&
+				arrayBotones[2].getBackground().equals(arrayBotones[6].getBackground()) &&	
+				!arrayBotones[2].getBackground().equals(btnSalir.getBackground())) {
+			pos1=2;
+			pos2=4;
+			pos3=6;
+			return GANADOR;
+		}
+		//COMPROBAR TABLAS (contar cuantas están activadas. Si no hay ninguna hay tablas)
+		int activadas=0;
+		for(int i=0;i<arrayBotones.length;i++) {
 			if(arrayBotones[i].isEnabled()) {
-				return NO_FIN;
+				activadas++;
 			}
 		}
-			
-		return NO_FIN;
+		if(activadas==0) {
+			return TABLAS;
+		}
 		
+		return NO_FIN;
 	}
 	
 	protected void elegirJugadores() {
@@ -288,11 +374,11 @@ public class TresEnRaya extends JFrame {
 			e.printStackTrace();
 		}
 		
-		
-		
-		
-		
+			
 	}
+	
+	
+	
 
 	private void llenarArray(JButton[] arrayBotones) {
 		arrayBotones[0]=btn1;
@@ -306,7 +392,7 @@ public class TresEnRaya extends JFrame {
 		arrayBotones[8]=btn9;
 	}
 
-	/*FUNCI N QUE SIRVA PARA HABILITAR Y PARA DESHABILITAR TOOOOOOOODOS LOS BOTONES DEL JUEGO*/
+	/*FUNCIÓN QUE SIRVA PARA HABILITAR Y PARA DESHABILITAR TOOOOOOOODOS LOS BOTONES DEL JUEGO*/
 	public void estadoBotones(boolean estado) {
 		for(int i=0;i<arrayBotones.length;i++) {
 			arrayBotones[i].setEnabled(estado);

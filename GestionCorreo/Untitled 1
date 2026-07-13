@@ -1,0 +1,9 @@
+Clase BaseDatos:
+	Crear metodo obtenerTodos
+		seleccionar todos los datos de la tabla personas y devolver todos los datos en un ResultSet
+Clase GestionCorreo:
+	Boton Cargar
+		llama a la funcion obtenerTodos
+		con cada fila del redultSet crea un objeto de la clase persona o de clase empleado
+		Añade ese objeto al arraylist
+		Muestra los datos de ese objetoen los JList

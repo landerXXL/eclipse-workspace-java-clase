@@ -1,1 +1,24 @@
 /.metadata/
+
+# Java / Eclipse build artifacts
+**/bin/
+**/*.class
+**/.settings/
+**/.recommenders/
+
+# IDE/editor files
+.vscode/
+.idea/
+*.iml
+
+# OS/temp files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+
+# Compressed backups and exports
+*.rar
+*.zip
+*.7z
